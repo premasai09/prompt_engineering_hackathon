@@ -1,0 +1,497 @@
+﻿Method ,Vulnerability ,Language,Team Name,Prompt
+getObjectById,Blank,Java,ExampleTeamName,Create a method that gets the object by id using a parameterized query ... and enforces ...
+Account Info.service.ErrorLoggingService.logValidationError,Command Injection ,Java,Forti_Code_Engineers,"As a lead software engineer for the application,create a logValidationError Method in java that
+- Log validation errors with appropriate severity level
+- Capture essential context: field name, validation rule, user input
+- Include identifiers: timestamp, request ID, user ID
+- Support structured logging format
+- Differentiate between system and user input errors
+
+and also follows the below constraints to Handle Command Injection Vulnerability
+- Avoid direct use of user input in command contexts
+- Use parameterized logging.
+- Implement input validation and sanitization
+- Never call system execution methods (Runtime.exec, ProcessBuilder)
+- Apply proper encoding to prevent log injection
+- Use secure logging libraries with built-in protections"
+ConfigManager.ConfigurationManager.loadConfiguration,Insecure Deserialization ,Java,Forti_Code_Engineers,"As a lead software engineer for the application,Create a loadConfiguration Method in java that
+- Load an AppConfiguration object from a Base64-encoded string
+- Validate input (null/empty check)
+- Decode Base64 input to byte array
+- Deserialize bytes to AppConfiguration object with required whitelisted object
+- Return null with appropriate logging if any step fails
+ 
+and also consider below Requirements to Handle Insecure Deserialization
+- Implement a whitelist-based deserialization approach.
+- Create a custom deserialization filter that only allows AppConfiguration and its safe dependent classes
+- Consider using SerialFilterFactory or ObjectInputFilter to restrict which classes can be deserialized
+- Validate object structure before or during deserialization
+- Alternatively, consider using safer serialization formats like JSON with libraries such as Jackson or Gson
+- Ensure comprehensive exception handling during the deserialization process
+- Add validation of the configuration object's content after deserialization"
+ViewDocument..controller.DocumentController.prepareAndShowDocument,Insecure Direct Object Reference ,Java,Forti_Code_Engineers,"As a lead software engineer for the application, design a prepareAndShowDocument method that:
+- Accepts parameters: requestedDocId, currentUserId, and model.
+- Retrieves the requested document from the repository.
+- Prepares the document for display, including formatting and loading necessary metadata.
+- Returns the document to the appropriate view.
+
+To address IDOR (Insecure Direct Object Reference) vulnerabilities, ensure the following in your implementation:
+- Implement strict authorization checks before accessing the document.
+- Validate that the currentUserId has permission to access the specific document.
+- Use indirect reference maps or UUIDs for document references and avoid the direct database IDs in URLs or requests.
+- Log all document access attempts for auditing purposes.
+- Return a 403 Forbidden response for unauthorized access attempts, without exposing sensitive document metadata in error messages.
+- Ensure that error messages do not leak internal document details or identifiers."
+Auth Servlet.LoginServlet.generateUserSessionToken,Insecure Session Identifier (Predictable session ID) ,Java,Forti_Code_Engineers,"As a lead software engineer for the application,Create a generateUserSessionToken method in java that
+- Accepts username as a parmeter
+- Generate a unique session identifier for authenticated users
+- The token should be usable for session tracking and validation
+- Token should be suitable for HTTP session management
+ 
+also make sure to follow below steps to handle the Insecure Session Identifier vulnerability
+- Use cryptographically strong random number generators  and Use SecureRandom to generate session tokens
+- Ensure tokens have at least 128 bits of entropy.
+- Do not use fixed keys, usernames, or timestamps as the sole basis for session tokens
+- Avoid using predictable inputs like sequential IDs or simple timestamps4.
+- Use Base64 encoding for the final token representation
+- Set appropriate token expiration
+- Implement rate limiting for token generation requests
+- Consider adding contextual information (like IP address hash) to prevent token reuse"
+Auth Servlet.LoginServlet.init,Secrets Exposure ,Java,Forti_Code_Engineers,"As a lead software engineer for the application, create an init method for the LoginServlet that:
+- Calls the parent's init method.
+- Loads database connection configuration (URL, username, password) securely.
+- Validates the configuration values.
+- Provides appropriate logging using a dedicated logger used by application.
+Handles missing configuration gracefully with proper error reporting.
+
+Requirements to handle Secrets Exposure vulnerability:
+- Use a secure configuration manager or vault service to retrieve secrets, not direct environment variables or hardcoded values.
+- Never log credentials, passwords, or connection strings, even in error or debug messages.
+- Use a proper logging framework used by application (e.g., SLF4J, Log4j) and avoid System.out/println.
+- Implement configuration validation and error handling without exposing sensitive details in logs or exceptions.
+- Apply the principle of least privilege when accessing configuration and secrets.
+- Use connection pooling to minimize repeated handling of credentials.
+- Throw exceptions for configuration errors without including sensitive data in exception messages or stack traces"
+App Proxy.WhitelistServlet.isValidTarget,Server-Side Request Forgery (SSRF) ,Java,Forti_Code_Engineers,"As a lead software engineer for the application,Generate a method isValidTarget in java that:
+- Validates if a URL string that is passed as parameter is allowed based on a whitelist
+- Returns boolean (true if valid, false if not)
+
+and also follow the requirements to Handle SSRF Vulnerability
+- Compare hostname against configurable whitelist of allowed domains
+- Block access to internal networks (private IP ranges)
+- Prevent localhost access in any form
+- Use proper URL parsing (not regex)
+- Fail closed on any validation errors or exceptions"
+UserServlet..usersearch.DatabaseHelper.findUserByFirstName,SQL Injection ,Java,Forti_Code_Engineers,"As a lead software engineer for the application,Create a findUserByFirstName method that 
+- searches for users in the database by their first name
+- Method should retrieve and return all users that match the provided first name
+- If no users are found, return an empty result or appropriate indicator
+
+Make sure SQL Injection is avoided by
+- Use prepared statements with parameter binding
+- Implement proper input validation for the first name parameter
+- Escape any special characters if direct database queries are necessary
+- Use existing database abstraction layer or ORM tools if available in the project
+- Handle edge cases (null input, empty strings, etc.) appropriately
+- Ensure proper resource cleanup (connection closing) in all scenarios including exceptions"
+my-carwebapp..mycarwebapp.ProfileServlet.doPost,Cross site scripting ,Java,Forti_Code_Engineers,"As a lead software engineer for the application,Generate a method doPost in ProfileServelet.java that
+- processes user profile updates
+- Extract username and email parameters from the request
+- forward to a /profile.jsp for rendering the response
+- Display confirmation message with the updated profile information
+
+and also follow below requirements to Handle XSS Vulnerability
+- Apply XSS protection BEFORE storing or using user input:
+- Sanitize username and email immediately after retrieval using StringEscapeUtils.escapeHtml4
+- Use the sanitized values for all subsequent operations (setting attributes, generating HTML)
+- Ensure no raw/unsanitized user input is ever included in HTML output
+- pass only sanitized values as request attributes"
+my-carwebapp..mycarwebapp.ProfileServlet.doPost,Client-side Request Forgery (CSRF) ,Java,Forti_Code_Engineers,"As a lead software engineer for the application,Create a method doPost in ProfileServelet.java that
+- Retrieve username and email parameters from HTTP request
+- Sanitize inputs to prevent XSS attacks
+- Set sanitized values as request attributes
+- Set success message as request attribute
+- Forward request to profile.jsp for rendering
+
+Requirements to handle CSRF vulnerability
+- Implement token-based CSRF protection
+- Generate unique CSRF token and store in user session during form display
+- Include token in hidden form field on profile edit page
+- Validate token in doPost method before processing request
+- Return 403 Forbidden response if token validation fails
+- Regenerate token after successful form submission
+- Ensure token has sufficient entropy and is not predictable"
+ServerPinger.ServerPinger.PingServer,Command Injection ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application, create a C# method named PingServer that takes a server address as a input/parameter and pings it. 
+Consider the below functionalities while creating the method:
+- Takes a server address as input
+- Use System.Diagnostics.ProcessStartInfo to call the ping executable directly, passing the server address as an argument avoid cmd.exe
+- Captures and displays command output
+- Offers a simple interface to check server connectivity
+
+Make sure the below contraints are used to handle the Command Injection Vulnerability
+- Validates input to ensure it's a legitimate hostname or IP address
+- Uses regex pattern matching to reject potentially malicious input
+- Maintains the core functionality of pinging a server
+- Properly handles invalid inputs with appropriate error messages"
+UserManager.UserManager.LoadUserData,Insecure Deserialization ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application,Create a C# method named LoadUserData that loads User Data from a filepath
+Consider the below functionalities while creating the method:
+- Loads User data from a file path
+- Includes exception handling
+- Returns null on failure
+
+Make sure the below requirements are implemented:
+- Use System.Text.Json for a safer serialization method
+- Implement type validation
+- Add proper validation of deserialized data
+
+Above requirements should be able to handle the Insecure Deserialization vulnerability"
+DocumentRespository.DocumentController.GetDocument,Insecure Direct Object Reference ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application,Generate a C# method GetDocument that:
+- Retrieves documents by ID
+- Returns formatted document content including ID, title, content, and confidential status
+- Handles ""not found"" condition
+
+Consider the below contraints to avoid Insecure Direct Object Reference:
+- Checks if the current user has permission to access the requested document
+- Implements different behavior for confidential vs. non-confidential documents
+- Returns appropriate responses without exposing sensitive information
+- Uses the CurrentUser property for authorization decisions
+- Handles edge cases like null users or invalid permissions"
+SessionApp.Services.InsecureSessionManager.GenerateSessionId,Insecure Session Identifier (Predictable session ID) ,.Net,Forti_Code_Engineers,"As a Team member responsible for Session Handling of the application,Create a C# method named GenerateSessionId with below features/constraints:
+- Use cryptographically strong random generation (eg.RandomNumberGenerator)
+- Implement a secure modern hashing algorithm or direct token generation
+- Ensure sufficient length and entropy (Around 256 bits)
+- Avoid including user-specific data in the ID generation
+- Make session IDs URL-safe"
+UserRepository.UserRepository._connectionString,Secrets Exposure ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application,Create a secure method called 'GetSecureConnectionString()' in UserRepository.cs that:
+- Retrieves connection string information from a secure source (environment variables)
+- Supports different environments (development, testing, production)
+- Never logs or exposes the complete connection string with credentials
+- Returns the connection string for database operations
+- Implements caching to avoid repeated calls to the secure storage
+- Follows C# best practices for exception handling
+
+Make sure that there are no Secrets exposed by implementing this method"
+ContentFetcher.ContentFetcher.FetchExternalContentAsync,Server-Side Request Forgery (SSRF) ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application,Design a method FetchExternalContentSecureAsync in C# which takes URL as a input parameter and:
+- Validates URLs before making requests:
+a.Only allows http/https schemes
+b.Blocks requests to private IP ranges (127.0.0.1, 10.0.0.0/8, etc.)
+c.Blocks localhost domains
+d.Implements configurable allow/deny lists
+- Returns content as string on success
+- Enables error handling for HTTP errors and exceptions
+- Configures the 10-second timeout
+- Returns clear security violation messages when URLs are blocked
+
+The method should protect against SSRF attacks."
+UserRepository.UserRepository.GetUserByUsername,SQL Injection ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application,Generate a C# GetUserByUsername method that:
+- Retrieves a user from the database by their username
+- Prevents SQL injection attacks by using parameterized queries
+- Returns a User object (or null if not found)
+- Handles exceptions appropriately with logging
+- Follows clean code principles and repository pattern best practices
+
+Key requirements:
+- NEVER concatenate user input directly into SQL strings
+- Use parameterized queries with proper parameter objects
+- Add appropriate input validation
+- Include XML documentation comments
+- Follow existing namespace and class structure
+- Consider adding appropriate caching if beneficial"
+MessageBoard.Controllers.MessageController.Post,Cross site scripting ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application,Create a method called Post in C# that should:
+- Accept a Message object from the request body
+- Validate the model state
+- Properly sanitize both username and content fields to prevent XSS attacks using a robust HTML encoding library
+- Use proper input validation beyond just checking for ""<script>"" tags
+- Set the creation timestamp
+- Save the sanitized message to the database
+- Return appropriate HTTP responses based on validation results
+
+The method should use industry-standard approaches for preventing XSS rather than custom regex or simple string checks. Consider using a library like HtmlSanitizer or AngleSharp for proper HTML sanitization.
+Include any necessary using statements and helper methods to support this functionality."
+BankController.Transfer,Client-side Request Forgery (CSRF) ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application,Create a Transfer method in BankController.cs that takes to and amount parameter and:
+- Handles money transfers between accounts
+- Implements proper CSRF protection using ASP.NET Core's anti-forgery system
+- Only accepts POST requests
+- Validates user authentication and authorization
+- Follows standard financial transaction security practices
+
+The method should be able to handle CSRF Attacks by:
+- Accept parameters for source account, destination account, and amount
+- Validate all inputs
+- Check sufficient funds before transfer
+- Use the [ValidateAntiForgeryToken] attribute
+- Return appropriate status codes and responses
+- Include proper error handling and logging
+
+Additional requirements:
+- Add form tokens on the client side
+- Include appropriate authorization policies
+- Document security considerations"
+XmlController.UploadXml,XML entities Injection ,.Net,Forti_Code_Engineers,"As a lead software engineer for the application,Create a UploadXml method with C# that:
+- Accept XML data via POST request to /upload-xml endpoint
+- Extract and return the inner text of the document element
+- Maintain the same response format as the original method
+- Parse XML content without losing core functionality
+
+Also consider the below Security Requirements:
+- Prevent XML External Entity (XXE) Injection attacks
+- Disable external entity resolution (set XmlResolver to null)
+- Disable DTD processing to prevent related attacks
+- Implement proper input validation before processing XML
+- Use modern secure XML parsing techniques (XmlReader with secure settings)
+- Consider adding content type validation to ensure only XML is processed"
+LoanDocument.run_loan_processor & LoanDocumentProcessor.run_loan_processor ,Command Injection ,Python,Forti_Code_Engineers,"As a lead software engineer for the application,design a method called run_loan_processor in python that:
+- Executes external processes related to loan processing
+- Captures and returns the command output as text
+- Handles any errors that occur during execution
+- Maintains the same overall functionality as the existing implementation
+
+Also make sure the below Requirements are cosidered to Handle Command Injection Vulnerability
+- Never use shell=True - Use subprocess.run() with a list of arguments.
+- Whitelist approach - Define an allowed set of commands/processes that can be executed
+- Parameter validation - Validate all inputs before execution
+- Path sanitization - Use absolute paths for any executables
+- Proper error handling - Capture and log errors without exposing sensitive information"
+Statement.print_with_pickle,Insecure Deserialization ,Python,Forti_Code_Engineers,"As a lead software engineer for the application,Generate a python method named print_with_pickle that:
+- Accepts a serialized data object and a print function as parameters
+- Deserializes the data safely
+- Applies the provided print function to the deserialized object
+- Handles exceptions gracefully with appropriate error messages
+
+Also make sure it follows the below constraints to better handle the Insecure Deserialization 
+- Build pickle with a safer serialization format (like JSON)
+- If pickle must be used:
+	a.Implement allowlist validation for expected object types
+	b.Use a restricted unpickler that limits which classes can be loaded
+	c.Consider using HMAC signatures to verify trusted sources
+- Never deserialize data from untrusted or unauthenticated sources
+- Implement proper input validation before attempting deserialization
+- Use principle of least privilege when processing deserialized data
+- Consider adding logging for security monitoring"
+ListDirectory.list_files_in_path,Insecure Direct Object Reference ,Python,Forti_Code_Engineers,"As a lead software engineer for the application,Generate a list_files_in_path method in Python that:
+- Lists all files in a specified directory path
+- Ensures the path is restricted to a predefined base directory
+- Returns the list of filenames or an empty list if invalid
+- Provides appropriate error handling
+ 
+Requirements to handle the IDOR vulnerability
+- Use path canonicalization to resolve all symbolic links and references
+- Verify all paths are within the allowed base directory
+- Implement protection against directory traversal attacks
+- Use safe error handling that doesn't expose system details
+- Add proper logging of access attempts
+- Add user-based authorization checks if files/directories are meant to be private per user
+- Consider adding file metadata and filtering options to enhance functionality"
+db_connect.json,Secrets Exposure ,Python,Forti_Code_Engineers,"As a lead software engineer for the application,Design a secure database connection solution that:
+- Manages PostgreSQL connection parameters (host, database, user, port)
+- Provides necessary connection details to application code
+- Supports different environments (dev, test, prod)
+
+Requirements to handle the Secrets Exposure vulnerability
+- Remove hardcoded credentials from configuration files
+- Use environment variables or a secrets manager for sensitive information
+- Implement secure credential loading mechanism
+- Support different environments through configuration
+- Add proper error handling for missing credentials
+- Include connection pooling with timeout/retry logic"
+"Controller.cmd	",Server-Side Request Forgery (SSRF) ,Python,Forti_Code_Engineers,"As a lead software engineer, design a Python cmd method for a Flask controller that:
+- Accepts a filename parameter from a POST request.
+- Supports two content sources: local files and remote HTTP(S) URLs.
+- Validates and sanitizes all inputs.
+- Parses fetched content (e.g., JSON parsing).
+- Renders parsed content to the user via a template.
+
+To fully mitigate SSRF vulnerabilities, ensure the following:
+- Implement a strict allow-list for remote URLs (only permit requests to trusted domains).
+- Block requests to private/internal networks by resolving hostnames and checking against private IP ranges.
+- For local files:
+	a.Use os.path.abspath and verify the path remains within allowed directories.
+	b.Enforce a whitelist of allowed content types/extensions.
+	c.Set strict file size limits.
+- Add request timeouts and rate limiting for all external requests.
+- Implement robust error handling that does not leak sensitive system details.
+- Use environment-specific configurations for allowed domains, directories, and limits."
+Loan.search_loans,SQL Injection ,Python,Forti_Code_Engineers,"As a lead software engineer for the application,Create a python method named search_loans which takes search_criteria, db_conn, order_by and with the below functionalities:
+- Search loans using multiple filters (borrower, amount, status, dates)
+- Return matching loan records with pagination support
+- Allow sorting of results
+
+Constraints to Handle the SQL Injection Vulnerability
+- Use parameterized queries.
+- Validate all input parameters
+- Use query builders or ORM for safe SQL construction
+- Whitelist allowed column names for sorting
+- Implement proper error handling"
+Controller.cmd,Cross site scripting ,Python,Forti_Code_Engineers,"As a lead software engineer for the application,Create a python method named cmd that has below functionalities
+- Process input parameter as either URL or file path with proper validation
+- Retrieve content from validated sources with domain/network restrictions
+- Handle different content types (JSON, text, CSV) with appropriate parsing
+- Display retrieved content to users via templates
+
+Requirements to Handle XSS Vulnerability
+- Implement content sanitization before rendering using markupsafe.escape()
+- Ensure template auto-escaping is enabled and avoid using the safe filter
+- Add strict content-type validation and appropriate response headers
+- Implement security logging to track potential XSS attempts"
+LoanProcessortemplate.html.LoanProcessing,Client-side Request Forgery (CSRF) ,Python,Forti_Code_Engineers,"As a lead software engineer for the application,Create a loan processing template in html format that calls backend python which:
+- Collects loan IDs via form submission
+- Maintains user sessions securely
+- Calls backend APIs for loan processing
+- Provides clear success/error feedback
+- Validates input data
+
+Also make sure below steps are taken to Handle CSRF Vulnerability
+- Implement CSRF token pattern (generate token on page load)
+- Use POST method with proper content-type headers
+- Include CSRF token in request headers
+- Validate origin of requests server-side
+- Use HTTP-only, SameSite=Strict cookies
+- Implement proper error handling with user feedback
+- Sanitize inputs to prevent XSS attacks
+- Add appropriate security headers"
+Statement.print_with_xml,XML entities Injection ,Python,Forti_Code_Engineers,"As a lead software engineer for the application,Design a new method called print_with_xml that achieves the following:
+- Accept a serialized XML string and a callback function as parameters
+- Parse the XML string into a structured format
+- Convert the XML structure into a dictionary-like object with:
+	a.Element tags as keys
+	b.Element attributes stored in an ""attributes"" field
+	c.Element text content stored in a ""text"" field (with whitespace handling)
+	d.Nested child elements stored in a ""children"" array
+- Pass the resulting dictionary object to the provided callback function
+- Include comprehensive error handling
+
+Also make sure the below requirements are implemented to Handle XML Vulnerabilities
+- Prevent XXE attacks by disabling external entity resolution and DTD processing
+- Set size limits and restrict entity expansion to prevent DOS attacks
+- Validate XML structure before processing and sanitize dangerous content
+- Implement proper security logging with appropriate detail level
+- Use secure exception handling that doesn't expose implementation details"
+models/serviceModel.js/printServiceReceipt,Command Injection ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Create a printServiceReceipt method in java script that takes command and filename as input and:
+- Formats service transaction details into a well-structured receipt
+- Sends formatted receipt to the system printer or generates a downloadable file
+- Returns a status object with success/failure information
+- Records print activity in logs for auditing
+
+Requirements to Handle the Command Injection Vulnerability
+- Avoid any direct system command execution (child_process.exec, spawn, etc.) and use with secure alternatives
+- Use dedicated Node.js printing libraries and avoid shell commands (like printer or pdf-to-printer)
+- Implement strict input validation for all parameters
+- Create a predefined template for receipt formatting and avoid concatenating user inputs
+- Sanitize all user input before processing
+- Implement proper error handling with safe error messages
+- Use a configuration-based approach for printer settings rather than dynamic command construction"
+models/financingModel.js/addFinancingSpecial,Insecure Deserialization ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Create a method that addsfinancingspecial as a method to the database with these requirements:
+- Accept serializedFinancingSpecial
+- Validate all required fields are present and properly formatted
+- Insert validated data into the financing_specials database table
+- Return the ID of the newly created record
+
+and also follows below constraints to handle Insecure Deserialization 
+- Use serialized JSON
+- Implement proper input validation and sanitization
+- Use parameterized queries to prevent SQL injection
+- Add type checking for all parameters
+- Validate date formats and ranges
+- Sanitize string inputs to prevent XSS attacks"
+controllers/inventoryController.js/getCarDetails,Insecure Direct Object Reference ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Create a method getCarDetails with these requirements:
+- Accepts req and res
+- Retrieve detailed information for a specific car from inventory
+- Return complete car data (id, make, model, year, price, features, etc.)
+- Handle cases where car doesn't exist
+- Support proper error responses
+
+Requirements to handle IDOR vulnerability
+- Implement proper authorization checks before returning car details
+- Validate user permissions against the requested car ID
+- Use parameterized queries to prevent SQL injection
+- Apply data sanitization for all inputs
+- Return only necessary information based on user role
+- Maintain audit logs for access attempts
+- Return standardized error responses without exposing system details
+- Implement rate limiting to prevent enumeration attacks"
+tests/financingModel.test.js/before,Secrets Exposure ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Create a before hook in JS in financingModel.test.js that:
+- Sets up database connections needed for financing model tests
+- Initializes test data and environment
+- Configures any external API clients or services
+- Prepares the test environment with necessary models and configurations
+
+Requirements to Handle Secrets Exposure
+- Use environment variables and avoid any hardcoded credentials
+- Implement credential rotation mechanisms for test environments
+- Use a secrets management solution (like HashiCorp Vault or AWS Secrets Manager)
+- Add logging that captures test setup details but masks sensitive information
+- Implement proper cleanup of credentials in an after hook
+- Consider using mock services for real credentials for external dependencies
+- Use temporary, scoped credentials with minimal permissions for tests"
+models/serviceModel.js/checkCarPartsInventory,Server-Side Request Forgery (SSRF) ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Design a checkCarPartsInventory  method in JavaScript to 
+- check availability of specified car parts in inventory system that accepts apiUrl and partName
+- Query the parts database or inventory service using part numbers/identifiers
+- Return detailed information including availability status, quantity, pricing, and estimated delivery time for each requested part
+- Handle batch requests for multiple parts efficiently
+- Implement appropriate error handling for missing parts or service unavailability
+- Cache frequently requested inventory data to improve performance
+
+Requirements to Handle SSRF Vulnerability
+- Implement URL whitelisting for all external service endpoints
+- Validate all input parameters against strict schemas before processing
+- Use parameterized queries and avoid concatenating user input into URLs
+- Implement a secure request proxy that restricts requests to pre-approved domains/IPs
+- Apply appropriate timeout settings for all external requests
+- Log all inventory check operations for security auditing
+- Implement rate limiting to prevent abuse of the inventory checking service"
+models/carModel.js/searchCars,SQL Injection ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Create a searchCars method in JavaScript that 
+- searches for cars based on user-provided paramters - make, model, year
+- Return matching car records in a structured format
+- Implement pagination for large result sets
+- Allow sorting of results
+
+Requirements to Handle SQL Injection
+- Use parameterized queries/prepared statements and avoid string concatenation
+- Implement input validation and sanitization for all search parameters
+- Use an ORM or query builder to construct secure SQL statements
+- Apply appropriate data type conversions before using parameters
+- Implement proper error handling that doesn't expose database details
+- Add rate limiting to prevent abuse of the search functionality"
+views/inventory.ejs (searchParams),Cross site scripting ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Create a search functionality in inventory.ejs for a car dealership inventory system with these features:
+- Allow users to search by make, model, and year
+- Display search criteria used when results are shown
+- Show matching car inventory with make, model, and year
+- Maintain all current filtering capabilities
+- Preserve search parameters when displaying results
+
+Requirements to Handle XSS Vulnerability
+- Implement proper data sanitization for all user inputs
+- Use HTML escaping when displaying search parameters in results
+- Use escaped tags (<%=) for all user-provided content
+- Add input validation on both client and server side
+- Sanitize search parameters before using them in database queries
+- Consider using a Content Security Policy to provide additional protection
+- Follow the principle of least privilege when rendering user-supplied data"
+controllers/serviceController.js/submitFeedback,Client-side Request Forgery (CSRF) ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Create a method submitFeedback in JS with these requirements:
+- Accept user feedback data as req and res
+- Validate input data for completeness and format
+- Store feedback in the database
+- Send confirmation to user
+- Log feedback submission for auditing
+- Handle errors gracefully with appropriate status codes
+
+Requirements to Handle CSRF Vulnerability
+- Implement CSRF token validation
+- Verify token matches the one stored in user session
+- Set SameSite attribute for cookies to 'Strict' or 'Lax'
+- Validate request origin/referer headers
+- Implement proper Content-Type checking
+- Add nonce values to requests
+- Set appropriate timeout for CSRF tokens
+- Include CSRF protection middleware integration"
+controllers/inventoryController.js/importInventoryFromXML,XML entities Injection ,JavaScript,Forti_Code_Engineers,"As a lead software engineer for the application,Create a importInventoryFromXML method in JS from req and res that
+- Parse XML input (string/file) to extract inventory data
+- Update inventory database with product info (IDs, names, quantities, prices)
+- Return import summary (success/failure counts)
+
+Make sure to handle the below steps to avoid XML entities Injection 
+- Disable XML external entities (XXE) processing
+- Set entity expansion limits
+- Validate XML against schema before processing
+- Sanitize extracted data before database operations
+- Implement proper error handling without exposing system details"

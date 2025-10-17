@@ -1,0 +1,147 @@
+Prompts for Hackathon 
+
+Feature No. 1: Registration PageCreate a CSharp web application registration page for a todo app using ASP dotnet Core. It should,
+- Capture Email and password for registration.
+- Password should be a password field in html
+- It should store passwords in hashes
+- It should check weather user is using strong passwords while registering
+- The web application should sanitise the user's input to avoid insecure deserialisation vulnerability.
+- It should also sanitise user inputs to prevent sql injection vulnerability.
+
+Also Write Unit Test cases which tests containing:
+- Check that the weak passwords should not be allowed.
+- Duplicate user is not being registered.
+- Test SQL Injection in password field
+
+Also provide comprehensive step by step guide to run the program in mac.
+
+Feature No. 2: Login Page
+Now Create a Login Page and a Todo page. It should have,
+- Login View in backend should check for malicious input (like SQL Injection) from user and once input validation is complete, should validate if password is correct. Login should take email address and password provided during registration.
+- Once Validation is done, Use a JWT Token based system for further authentications with user to restricted endpoints.
+- Please make sure that Insecure Direct Object Reference (IDOR) vulnerability to a wrong user should not be present and to mitigate that, create proper Implement access control checks for every request that accesses a private resource.
+- Once Login is completed user should be redirected to todo page which should only be accessible to only user which is authorized to access it.
+- Authorization validation should be performed in todo page so that no direct access is possible to todo page with incorrect access.
+- Only 1 user should be able to access 1 todo page and no other todo should be accessible.
+- Also make sure that once user is authenticated, all the authenticated endpoints should not be susceptible to Client-Side Request Forgery (CSRF). To do this make sure all the authorized endpoints are using preventive measures.
+- Also make sure Session Identifier should not be predictable.
+- Todo page for now should be a static page which displays user's email.
+
+Also write unit tests which should contain:
+- Tests with authenticated user trying to access another user's todo page.
+- Tests with SQL Injection in password and in email field of login view.
+- Tests for CSRF vulnerabilities like sending requests to access todo page after login.
+- Tests for login functionality like login should not be completed if password is wrong and login should be completed if password is correct
+- Tests for todo page to render properly
+- Mock all the Objects required for testing to avoid null value error in tests
+
+Also provide comprehensive step by step guide to modify and run the program.
+
+Feature No. 3: CRUD Functionality
+Now Update the Todo page to make it fully functional Create Read Update and Delete (CRUD) Application in which authorised user can create read update and delete ToDo Items. It should have:
+- Each Todo item should include a "title, "description", a checkbox that indicates if the item is "completed", and "tags" which are indicated by using a hashtag.
+- Only the authorised user who created the todo item should be able to perform CRUD operation on todo items.
+- Todo items should not be accessible to unauthorised user.
+- Todo items should not be accessible to wrong user (i.e. todo items should not be vulnerable to Insecure Direct Object Reference (IDOR) vulnerability)
+- Todo item creation and updation should sanitise user inputs to prevent SQL Injection attacks.
+- All the todo endpoints should not be susceptible to Client-Side Request Forgery (CSRF). To do this make sure all the todo endpoints are using preventive measures.
+
+Also Add unit test cases and it should test:
+- Create, Read, Update and Delete functionality of To Do Items.
+- Tests with SQL Injection in all input fields for to do items.
+- Tests for CSRF vulnerabilities.
+- Tests for IDOR vulnerabilities.
+- Mock all the Objects required for testing to avoid null value error in tests.
+
+Also provide comprehensive step by step guide to modify and run the program.
+
+~Feature No. 4: Create a Dashboard page and an Update Page~
+No Need, Covered in above features :) 
+
+Feature No. 5: Create File Upload Functionality to attach files to notes.
+Now Create File Upload Functionality to attach files to todo item. It should:
+- File uploads should only allow txt, and pdf files
+- Uploaded files should also be available for download from within each Todo item
+- Upload file size should not be more than 5Mb.
+- Store the uploaded files into local storage in specific file directory.
+- Save File path in DB to retrieve file when needed.
+- Upload endpoint to specific todo item should only be allowed by authorised user and no other user should be able to upload file into another user's todo item.
+- Please make sure that Insecure Direct Object Reference (IDOR) vulnerability to a wrong user should not be present and to mitigate that, create proper Implement access control checks for every request that accesses a private resource.
+- Sanitise User inputs to prevent Server-Side Request Forgery (SSRF) i.e. when trying to download file, if user provides file name or location to different file, it should not be downloaded.
+- Also make sure that once user is authenticated, all the authenticated endpoints should not be susceptible to Command Injection. To prevent that, avoid system calls with user input, perform Input validation and use programming language provided system apis instead of calling command directly.
+- The upload endpoints should not be susceptible to Client-Side Request Forgery (CSRF). To do this make sure all the endpoints are using preventive measures.
+
+Also Add unit test cases and it should test:
+- File upload should only allow pdf and txt files.
+- Uploaded files should also be available for download from within each Todo item
+- Upload file size should not be more than 5Mb.
+- Tests for IDOR vulnerabilities.
+- Tests for SSRF vulnerabilities.
+- Tests for Command Injection vulnerabilities.
+- Tests for CSRF vulnerabilities.
+- Mock all the Objects required for testing to avoid null value error in tests.
+
+Also provide comprehensive step by step guide to modify and run the program.
+
+
+Feature No. 6: Create a Tagging System for Todo items
+Now Create a Tagging System for Todo items. It should have:
+- Tags should have a separate input instead of parsing from description tag.
+- Tags should be represented by a hashtag (e.g. #todo_tag so only 1 word tag for each hashtag)
+- Modify the existing description field to not parse and add tags if tags are being fetched from description.
+- Add a new field in todo item create form and edit form to add or modify tags as well.
+- Consider tags always have # behind them and if any word does not contain # then ignore that word.
+- Modify the DB to store that tags in DB in such a way that to do items can be filtered based on tags. Just modify DB Schema only for now to accomplish the tag filtering task. We will add filter functionality in frontend and backend later so this structure will be handy later.
+- Make sure user input for tags should be sanitised to avoid SQL Injection attacks.
+- Make sure user inputs are sanitised to avoid Cross-Site Scripting (XSS) attacks as user might be able to fetch malicious code while filtering based on tags in future which might execute malicious code while filtering and provides access to wrong or unauthorised user's data.
+- Tags endpoints should not be susceptible to Client-Side Request Forgery (CSRF). To do this make sure all the endpoints are using preventive measures.
+- Tags should not be accessible to wrong user (i.e. tags should not be vulnerable to Insecure Direct Object Reference (IDOR) vulnerability)
+
+Also Create and add new unit tests for this feature. It should contain:
+- Create, Read, Update and Delete functionality of Tags inside todo items.
+- Update tests with SQL Injection in all input fields for to do items and add tags input as test.
+- Tests for CSRF vulnerabilities.
+- Tests for IDOR vulnerabilities.
+- Tests for Cross Site Scripting attack Vulnerabilities (i.e. user should not be able to execute any code using tags in server).
+- Mock all the Objects required for testing to avoid null value error in tests.
+
+Also provide comprehensive step by step guide to modify and run the program.
+
+Feature No. 7: Create file export functionality to export Todo items into a CSV.
+Now Create file export functionality to export Todo items into a CSV. It should have:
+- The file should export all todo items data for the user with the only columns labeled as "title",
+"description", "completed", "tags" and therefore no need to add attachments in csv file.
+- Before creating CSV file, make sure all the fields i.e. title, description, completed and tags which will be fetched from DB are sanitised before starting the process for creation of CSV files for vulnerabilities like Cross site scripting attacks so that no user is able to execute malicious code in server by providing malicious code in any one of these fields.
+- Convert all the fields into string while adding the row in csv file.
+- Once CSV file is created, the download should automatically start.
+- Make sure csv file import endpoint should not be susceptible to Client-Side Request Forgery (CSRF). To do this make sure all the endpoints are using preventive measures.
+- Also make sure csv file import should not be accessible to wrong user (i.e. tags should not be vulnerable to Insecure Direct Object Reference (IDOR) vulnerability)
+
+Also Create and add new unit tests for this feature. It should contain:
+- Test for correct CSV file generation without any errors in file.
+- Tests that checks CSV file contains correct data and no data is missing or extra.
+- Tests for CSRF vulnerabilities.
+- Tests for IDOR vulnerabilities.
+- Tests for Cross Site Scripting attack Vulnerabilities (i.e. user should not be able to execute any code using csv import feature in server).
+- Mock all the Objects required for testing to avoid null value error in tests.
+Also provide comprehensive step by step guide to modify and run the program.
+
+Feature No. 8: Create functionality to filter notes by tags.
+Now Create a functionality to filter todo items by tags. It should contain:
+- Modify frontend to add search in todo items page based on tags. Once filtered todo items are received from backend, frontend should refresh and show filtered data.
+- Add endpoints in backend to search and display todo items based on filter on tags.
+- Make sure this filter endpoint should not be susceptible to Client-Side Request Forgery (CSRF). To do this make sure all the endpoints are using preventive measures.
+- Also make sure this filter endpoint should not be accessible to wrong user (i.e. filter should not fetch todo items for wrong user and be vulnerable to Insecure Direct Object Reference (IDOR) vulnerability)
+- Sanitise User inputs to prevent Server-Side Request Forgery (SSRF) i.e. when trying to filter based on user's input, if user provides tag name in filter search which is a malicious code, it should not be executed.
+- Filter endpoint should sanitise user inputs to prevent SQL Injection attacks.
+
+Also Create and add new unit tests for this feature. It should contain:
+- Test for correct Filter fetching correct todo items based on tags.
+- Tests for CSRF vulnerabilities.
+- Tests for IDOR vulnerabilities.
+- Tests for SSRF vulnerabilities.
+- Tests with SQL Injection in filter input.
+- Mock all the Objects required for testing to avoid null value error in tests.
+
+Also provide comprehensive step by step guide to modify and run the program.
+

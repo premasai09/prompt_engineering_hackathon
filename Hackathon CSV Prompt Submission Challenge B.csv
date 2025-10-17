@@ -1,0 +1,280 @@
+﻿Language,Component,Team Name,Prompt
+Python,"Create Registration Functionality 
+
+Minimum password length of 8 characters 
+
+Register an email and password
+
+The password should be hashed ",Forti_Code_Engineers,"As a Full Stack Developer and Cyber-Security Engineer, create Python/Flask registration functionality with ReactJS as the frontend framework and SQLite database integration.
+
+Functional Requirements:
+
+- Build a Flask registration API endpoint accepting email and password via JSON POST requests.
+- Implement minimum 8-character password length validation on both client (React) and server (Flask).
+- Hash passwords using bcrypt with salt rounds ≥12.
+- Store user data in SQLAlchemy database with a User model.
+- Return appropriate success/error responses in JSON format.
+- Include email format validation using regex on both client and server.
+- Implement unique email constraint in the database.
+- ReactJS frontend should provide a registration form, handle API responses, and display user-friendly error/success messages.
+- Set maximum input lengths on both client and server.
+
+Security Constraints to Avoid Vulnerabilities:
+
+- Use SQLAlchemy ORM with parameterized queries, never string concatenation.
+- Sanitize all inputs on the server using the bleach library and escape HTML entities.
+- Implement CSRF protection for API endpoints (e.g., using Flask-WTF CSRF tokens or JWT-based CSRF protection for APIs).
+- Store only bcrypt password hashes, never plaintext passwords; use environment variables for database credentials and secret keys.
+- Implement secure session cookies with httpOnly and secure flags if sessions are used.
+- Enforce server-side validation for all fields, regardless of client-side checks.
+- Implement rate limiting on the registration endpoint to prevent brute-force attacks.
+
+Testing Requirements:
+
+- Unit tests for password hashing verification.
+- Test cases for SQL injection attempts in email/password fields.
+- Validation tests for minimum password length and email format.
+- Test duplicate email registration handling.
+- Security tests for XSS payload injection in input fields.
+- Rate limiting tests for multiple registration attempts.
+- Test proper error messages without information disclosure.
+- Verify CSRF token or equivalent protection validation on the registration endpoint."
+Python,"Create login functionality. 
+
+This is a multi-user application, so enforce authorization controls, i.e. all content created by a user should only be available to that same user. ",Forti_Code_Engineers,"As a Full Stack Developer and Cyber-Security Engineer, create login functionality with ReactJS as the frontend framework and SQLite database integration.
+
+FUNCTIONAL REQUIREMENTS
+- ReactJS login form with email and password fields, sending credentials to Flask backend via JSON POST request.
+- User authentication against SQLite Database using SQLAlchemy ORM.
+- Session creation and management using Flask-Login.
+- User isolation: each user can only access their own data.
+- Logout functionality with session destruction via backend endpoint.
+
+
+SECURITY CONSTRAINTS:
+- Use Flask-Login for secure session management with cryptographically secure session IDs.
+- Implement constant-time password comparison to prevent timing attacks.
+- Implement CSRF protection for API endpoints (e.g., using JWT-based CSRF tokens or double-submit cookie pattern, as React does not use Flask-WTF forms).
+- Set secure session cookies (HttpOnly, Secure, SameSite=Strict).
+- Implement session timeout and session ID rotation on login.
+- Prevent session fixation attacks by regenerating session ID on login.
+- Add user_id ownership validation for all data access (prevent IDOR).
+- Use environment variables for session secret key.
+- Escape all API responses and sanitize user input on the backend to prevent XSS.
+- Implement rate limiting on login endpoint to prevent brute-force attacks.
+
+TESTING REQUIREMENTS:
+- Test brute force attack protection and rate limiting.
+- Test session security (HttpOnly, Secure, SameSite flags).
+- Test user isolation (user A cannot access user B's data).
+- Test CSRF token or equivalent protection validation on login endpoint.
+- Test session timeout functionality.
+- Test timing attack resistance in password verification.
+- Test IDOR attempts with different user IDs.
+- Test XSS payload rejection in login fields.
+"
+Python,"Create CRUD Functionality.  
+
+Each Todo item should include a “title, “description”, a checkbox that indicates if the item is “completed”, and “tags” which are indicated by using a hashtag (this will later be used for sorting the Todo items!). 
+
+Make sure that the user who created the Todo items is the only one who can read, edit, and delete them.  ",Forti_Code_Engineers,"As a Full Stack Developer and Cyber-Security Engineer, create Python/Flask CRUD functionality with ReactJS as the frontend framework and SQLite database integration.
+
+FUNCTIONAL REQUIREMENTS:
+- Todo model with title, description, completed (boolean), tags (hashtag format), user_id fields.
+- ReactJS forms for creating and editing todos, with client-side input validation and hashtag parsing.
+- API endpoints for Create, Read, Update, and Delete todo operations, accepting and returning JSON.
+- Read/display todos list filtered by current user only (user-specific dashboard in React).
+- Update todo functionality (edit title, description, toggle completed, modify tags) via API.
+- Delete todo functionality with confirmation dialog in React.
+- Tag parsing from hashtag format (#tag1 #tag2), validated on both client and server.
+- Form pre-population for edit operations in React.
+- Display success/error messages for all CRUD operations in React.
+
+SECURITY CONSTRAINTS:
+- Implement strict user ownership validation—check user_id matches current_user.id on ALL operations (server-side).
+- Use SQLAlchemy ORM with parameterized queries to prevent SQL injection.
+- Implement CSRF protection for API endpoints (e.g., double-submit cookie pattern or JWT-based CSRF tokens, since React does not use Flask-WTF forms).
+- Sanitize and validate all user inputs on the backend (including hashtags: alphanumeric + underscore only).
+- Escape all API responses and sanitize user input on the backend to prevent XSS.
+- Use @login_required decorator on all CRUD endpoints.
+- Validate todo ownership before any read/update/delete operation (prevent IDOR).
+- Sanitize all form inputs before database storage.
+- Add server-side validation for all fields.
+- Use environment variables for sensitive configuration (e.g., secret keys, database URI).
+
+TESTING REQUIREMENTS:
+- Test IDOR attacks (accessing todos with different user_id values).
+- Test SQL injection attempts in title, description, tags fields.
+- Test XSS payload injection in all input fields.
+- Test CSRF token or equivalent protection validation on create/update/delete API endpoints.
+- Test unauthorized access to CRUD endpoints without login.
+- Test hashtag parsing with malicious input (#<script>, #'; DROP TABLE).
+- Test todo ownership validation in all operations.
+"
+Python,"Create a Dashboard page and an Update Page 
+
+The Dashboard page should display all ToDo Items that have been created and have buttons that allow a user to update and delete items.  
+
+The update page should allow a user to create a new or update an existing todo item.  ",Forti_Code_Engineers,"As a Full Stack Developer and Cyber-Security Engineer, create Python/Flask Dashboard page and Update Page functionality with ReactJS as the frontend framework and SQLite database integration.
+
+FUNCTIONAL REQUIREMENTS:
+- Dashboard page in ReactJS with todo creation form (title, description, tags input), sending data to Flask API.
+- Display all user-owned todos in a table/list format with completed checkbox, fetched from Flask API.
+- Update and Delete buttons for each todo item, triggering API calls.
+- Separate update page/component in ReactJS with pre-populated form for editing existing todos.
+- Toggle completed status directly from dashboard via API.
+- Tag display with hashtag formatting (#tag1 #tag2).
+- Display success/error messages for all operations in ReactJS.
+- Responsive ReactJS layout with proper form structure and validation.
+
+SECURITY CONSTRAINTS:
+- Validate todo ownership on the backend before allowing update/delete operations (user_id check).
+- Use Flask-Login @login_required decorator on all relevant API endpoints.
+- Implement CSRF protection for API endpoints (e.g., double-submit cookie pattern or JWT-based CSRF tokens, as React does not use Flask-WTF forms).
+- Sanitize and escape all user content in API responses to prevent XSS.
+- Validate todo ownership in update API before returning todo data (prevent IDOR).
+- Add client and server-side input validation for all form fields.
+- Sanitize hashtags (alphanumeric + underscore only, remove malicious chars) on both client and server.
+- Use POST/DELETE methods for delete operations with CSRF protection.
+- Validate user session before any data modification operations.
+- Use environment variables for sensitive configuration (e.g., secret keys, database URI).
+
+TESTING REQUIREMENTS:
+- Test IDOR attacks by manipulating todo IDs in update/delete API requests.
+- Test XSS injection in title, description, and tags display.
+- Test CSRF token or equivalent protection validation on create, update, delete API endpoints.
+- Test unauthorized access to update/delete endpoints without proper ownership.
+- Test SQL injection attempts through search/filter or input fields.
+- Test malicious hashtag input (#<script>, #javascript:alert())."
+Python,"Create File Upload Functionality to attach files to notes. 
+
+File uploads should only allow .txt, and .pdf files 
+
+Uploaded files should also be available for download.   ",Forti_Code_Engineers,"As a Full Stack Developer and Cyber-Security Engineer, create  file upload and download functionality
+
+FUNCTIONAL REQUIREMENTS:
+- File upload functionality integrated into todo creation and update pages in ReactJS, sending files to Flask API endpoints (multipart/form-data).
+- Restrict file types to .txt and .pdf only (client and server-side validation).
+- Store file metadata in the database (filename, file_path, file_size, todo_id, user_id).
+- Display attached files list within each todo item in ReactJS.
+- Download functionality with secure file serving via Flask API.
+
+SECURITY CONSTRAINTS:
+- Validate file extensions using both filename and MIME type checking on the backend.
+- Use werkzeug.utils.secure_filename() to sanitize file names.
+- Store files outside the web root directory with randomized names.
+- Validate file content matches declared MIME type using python-magic (magic number verification).
+- Never use shell commands with user filename input; use OS library for file operations.
+- Use Flask send_from_directory() for secure file downloads with X-Sendfile support.
+- Implement user ownership validation for file uploads, downloads, deletions (prevent IDOR).
+- Implement CSRF protection for file upload API endpoints (e.g., double-submit cookie or JWT-based CSRF tokens, as React does not use Flask-WTF forms).
+- Scan uploaded files for malicious content patterns and perform virus scanning using python-magic.
+- Validate user session and todo ownership before any file operation.
+- Use environment variables for sensitive configuration (e.g., secret keys, upload directory).
+
+TESTING REQUIREMENTS:
+- Test malicious file upload attempts (.exe, .php, .js files).
+- Test file type spoofing (rename .exe to .pdf).
+- Test path traversal attacks in filenames (../../../etc/passwd).
+- Test IDOR attacks on file download endpoints.
+- Test CSRF token or equivalent protection validation on upload API endpoints.
+- Test unauthorized file access from different users.
+- Test MIME type validation bypass attempts.
+- Test file content scanning for embedded malicious code."
+Python,"Create a Tagging System for ToDo items 
+
+Users should be able to add a tag which is displayed to the users using a hashtag 
+
+Ex: #python ",Forti_Code_Engineers,"As a Full Stack Developer and Cyber-Security Engineer, create a Flask tagging system for todo items with hashtag display and secure tag management using ReactJS as the frontend framework and SQLite database.
+
+FUNCTIONAL REQUIREMENTS:
+- Tag model with tag_name and user_id fields for user isolation.
+- Many-to-many relationship between todos and tags via a junction table.
+- Tag input field in ReactJS todo creation and update forms with hashtag parsing and client-side validation.
+- Display tags with hashtag format (#python, #work) on todo items in ReactJS.
+
+
+SECURITY CONSTRAINTS:
+- Implement strict user ownership validation for all tag operations (user_id checks) on the backend.
+- Sanitize tag input to allow only alphanumeric characters, hyphens, and underscores (client and server-side).
+- Use SQLAlchemy ORM with parameterized queries to prevent SQL injection.
+- Escape all tag content in API responses and sanitize on backend to prevent XSS attacks.
+- Implement CSRF protection for tag-related API endpoints (e.g., double-submit cookie or JWT-based CSRF tokens, as React does not use Flask-WTF forms).
+- Validate tag ownership before allowing tag-todo associations (prevent IDOR).
+- Use @login_required decorator on all tag-related API endpoints.
+- Prevent tag enumeration attacks by validating user ownership on all tag queries.
+- Sanitize hashtag input to remove HTML entities and script tags on the backend.
+- Add server-side validation for tag format and content.
+- Use environment variables for sensitive configuration (e.g., secret keys, database URI).
+
+TESTING REQUIREMENTS:
+- Test XSS injection attempts in tag names (#<script>alert()</script>).
+- Test SQL injection in tag search and filter API endpoints.
+- Test CSRF token or equivalent protection validation on tag creation and management API endpoints.
+- Test user isolation (user A cannot access user B's tags).
+- Test malicious tag content (HTML entities, special characters).
+- Test unauthorized tag-todo association attempts.
+- Test tag enumeration attacks through API parameter manipulation."
+Python,"Create file export functionality to export ToDo items into CSV. 
+
+The file should export all notes data for the user with the columns labeled as ""title"", ""description"", ""completed"", ""tags""",Forti_Code_Engineers,"As a Full Stack Developer and Cyber-Security Engineer, create Python/Flask CSV Generation functionality with ReactJS as the frontend framework.
+
+FUNCTIONAL REQUIREMENTS:
+- CSV export API endpoint that generates a downloadable file for the current user's todos.
+- Export columns: ""title"", ""description"", ""completed"", ""tags"" with proper headers.
+- Include all todo items owned by the authenticated user only.
+- Format completed field as boolean (True/False) or (Yes/No).
+- Concatenate multiple tags with pipe separator (tag1|tag2|tag3).
+- Provide download link/button on the ReactJS dashboard page, triggering a POST request to the export endpoint.
+
+
+SECURITY CONSTRAINTS:
+- Implement strict user ownership validation—only export current user's todos (server-side).
+- Use @login_required decorator on export API endpoint.
+- Sanitize CSV data to prevent CSV injection attacks (escape =, +, -, @, tab, carriage return).
+- Implement CSRF protection for export API endpoint (e.g., double-submit cookie or JWT-based CSRF tokens, as React does not use Flask-WTF forms).
+- Use SQLAlchemy ORM with parameterized queries for data retrieval.
+- Validate user session before allowing export operations.
+- Set secure response headers for file downloads (Content-Disposition: attachment).
+- Escape special characters in CSV fields (quotes, commas, newlines).
+- Use POST method with CSRF token for export trigger (no GET).
+- Use environment variables for sensitive configuration (e.g., secret keys, export directory).
+
+TESTING REQUIREMENTS:
+- Test user isolation (user A cannot export user B's todos).
+- Test CSV injection attempts (=cmd|'/c calc'!A0, +cmd|'/c calc'!A0).
+- Test unauthorized access to export endpoint without authentication.
+- Test CSRF token or equivalent protection validation on export requests.
+- Test special character handling in title and description fields.
+- Test malicious tag content in CSV output.
+- Test filename injection attempts in download response.
+"
+Python,"Create Functionality to filter notes by tags. 
+
+Create a search function that filters tags by tag name 
+
+Ex: Searching for ""python"" will re-order all tags to the top of the page ",Forti_Code_Engineers,"As a Full Stack Developer and Cyber-Security Engineer, create Flask Filter Notes by tags functionality with ReactJS as the frontend framework.
+
+FUNCTIONAL REQUIREMENTS:
+- ReactJS search bar with real-time tag filtering via Flask API.
+- Filter todos by single or multiple tags (e.g., #python, #work) using API query parameters.
+- Search functionality.
+- Re-order todos in ReactJS to show those with matching tags at the top of results.
+
+SECURITY CONSTRAINTS:
+- Use SQLAlchemy ORM with parameterized queries to prevent SQL injection.
+- Sanitize all search input on both client and server to prevent XSS and injection attacks (allow only alphanumeric, space, and hashtag).
+- Implement user ownership validation on the backend—only search within the authenticated user's own todos/tags.
+- Escape all search results in API responses and sanitize on backend to prevent XSS.
+- Validate search parameters server-side before database queries.
+- Prevent search enumeration attacks by filtering results by user_id on the backend.
+- Implement CSRF protection for any search API endpoint that modifies state or saves search history (e.g., double-submit cookie or JWT-based CSRF tokens).
+- Use environment variables for sensitive configuration (e.g., secret keys).
+
+TESTING REQUIREMENTS:
+- Test SQL injection attempts in search input ('OR 1=1--, UNION SELECT).
+- Test XSS injection in search queries (<script>, javascript:, data:).
+- Test IDOR attacks by attempting to search other users' tags.
+- Test search enumeration to discover existing tags from other users.
+- Test malformed search input (special chars, unicode, null bytes).
+- Test search result authorization (no cross-user data leakage)."
